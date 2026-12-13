@@ -1,3 +1,4 @@
+import {workshop,machine,pilot} from './garage.js'
 import * as T from 'three'
 import './copa.css'
 const $=s=>document.querySelector(s),menu=$('#menu'),hud=$('#hud'),touch=$('#touch')
@@ -5,6 +6,8 @@ const {sin,cos,PI,abs,min,max,floor}=Math,tau=PI*2,V=T.Vector3,clamp=(n,a,b)=>mi
 const renderer=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})
 document.body.prepend(renderer.domElement)
 const camera=new T.PerspectiveCamera(62,1,.08,1200)
+const garage=workshop(renderer)
+let inspect=false
 function resize(){renderer.setPixelRatio(min(devicePixelRatio,1.5,Math.sqrt(2100000/innerWidth/innerHeight)));renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix()}
 onresize=resize;resize()
 const tracks=[
@@ -96,13 +99,15 @@ function kart(i){
  let o=new T.Group(),color=colors[(i+paint)%6],black=0x17181d,metal=0x83888e
  scene.add(o)
  const add=(g,m,...a)=>part(o,g,m,...a)
+ const wheels=[],lights=[]
+ if(!i){machine(o,color,false);pilot(o,color);for(let s of [-1,1])lights.push(add(cube,new T.MeshBasicMaterial({color:0xff3311}),s*.777,.326,-1.425,.237,.064,.018))}
+ if(i){
  add(cube,black,0,.25,0,1.65,.21,2.56)
  add(cube,color,0,.49,1.1,1.93,.38,.62)
  add(cube,black,0,.24,-1.38,1.96,.25,.19)
  add(cube,color,0,.46,-1.32,1.68,.34,.18)
  add(cube,0xffffff,0,.46,-1.425,.52,.32,.04)
  add(cube,black,0,.46,-1.45,.09,.25,.02)
- const wheels=[],lights=[]
  for(let s of [-1,1]){
  add(cube,color,s*.8,.45,0,.48,.48,1.14)
  add(cube,0xffffff,s*.8,.58,0,.51,.089,.88)
@@ -120,6 +125,7 @@ function kart(i){
  add(ball,0x132437,0,1.54,.18,.94,.45,.76)
  add(cube,color,0,1.97,0,.15,.04,.34)
  for(let j=0;j<6;j++)add(cube,metal,.55,.42+j*.067,-.92,.42,.036,.51)
+ }
  const shadow=texture(64,64,c=>{let gr=c.createRadialGradient(32,32,4,32,32,32);gr.addColorStop(0,'#000e');gr.addColorStop(1,'#0000');c.fillStyle=gr;c.fillRect(0,0,64,64)})
  add(new T.PlaneGeometry(3.9,4.9),new T.MeshBasicMaterial({map:shadow,transparent:true,depthWrite:false}),0,.053,0,1,1,1).rotation.x=-PI/2
  return {i,o,wheels,lights,d:-3-floor(i/2)*4,x:i%2?2:-2,speed:0,slide:0,shield:0,boost:0,charge:0,lap:0,last:0,times:[],finish:0}
@@ -139,19 +145,19 @@ const choices=(list,val,key)=>'<section>'+list.map((s,i)=>btn(key+i,s,i===val?'a
 function home(){
  state='menu';hud.hidden=touch.hidden=true;keys.clear()
  if(mode===0)level=0
- build()
- menu.innerHTML=`<small>ECUADOR   /   01   •   IMBABURA</small><h1>YAHUAR <br><em>KART</em></h1>
+ inspect=false
+ menu.innerHTML=`<small>IBARRA   /   BOX 07   •   ECUADOR</small><h1>YAHUAR <br><em>KART</em></h1>
  ${choices(['Copa Ibarra','Carrera libre','Contrarreloj'],mode,'m')}
  ${mode?choices(tracks.map(t=>t[0]),level,'l'):'<p>Yahuarcocha   →   Ciudad Blanca   →   El Mirador</p>'}
  ${mode!==2?choices(['Paseo','Competencia','Experto'],difficulty,'d'):'<p>Corre en solitario y supera tu mejor vuelta.</p>'}
  <section>${colors.map((c,i)=>btn('p'+i,'<span style="display:block;width:19px;height:15px;background:#'+c.toString(16).padStart(6,'0')+'">'+(i===paint?'✓':'')+'</span>',i===paint?'active':'')).join('')}</section>
  <small>${tracks[level][1]} · Récord ${read(level)?time(read(level)):'—'}</small>
- ${btn('start',mode?'CORRER   ↗':'INICIAR COPA   ↗','go')}
+ <section>${btn('inspect','Ver kart 360°')}${btn('start',mode?'CORRER   ↗':'INICIAR COPA   ↗','go')}</section>
  <p>Paila dorada · turbo &nbsp; / &nbsp; Mora · impulso largo<br>Nogada verde · protege de un choque.<br>Derrapa en las curvas y suelta para salir con impulso.</p>
  <p id="help">WASD / Flechas · Espacio derrapa · C cámara · P pausa</p>`
 }
 function start(){
- sound();build();clock=-3;state='race';until=-10;keys.clear();menu.innerHTML='';hud.hidden=touch.hidden=false
+ sound();garage.leave();camera.clearViewOffset();build();clock=-3;state='race';until=-10;keys.clear();menu.innerHTML='';hud.hidden=touch.hidden=false
  hud.innerHTML=`<small>${tracks[level][0]}</small><div id="rank"></div><svg viewBox="-160 -120 320 255"><polygon points="${map}" fill="none" stroke="#162432" stroke-width="15"/><polygon points="${map}" fill="none" stroke="white" stroke-width="6"/>${cars.slice().reverse().map(c=>'<circle id="dot'+c.i+'" r="'+(c.i?7:11)+'" fill="'+(c.i?'#ef5741':'#ffda38')+'" stroke="#101622" stroke-width="3"/>').join('')}</svg><aside>${btn('camera','Cám.')}${btn('pause','Ⅱ')}<p id="timer"></p></aside><center></center><footer><div id="info"></div><div id="speed"></div><progress max="1"></progress></footer>`
 }
 function pause(){
@@ -174,6 +180,8 @@ function podium(){
 }
 document.onclick=e=>{
  let a=e.target.closest('button')?.dataset.action;if(!a)return
+ if(a==='inspect'){inspect=true;menu.innerHTML='<section id="orbit">'+btn('left','↶ Girar')+btn('right','Girar ↷')+btn('exit','Volver')+'</section>';return}
+ if(a==='left'||a==='right'){garage.turn(a==='left'?-.42:.42);return}
  if(a==='start'){score=names.map(()=>0);if(!mode)level=0;start()}
  else if(a==='next'){if(level===2)podium();else{level++;start()}}
  else if(a==='exit')home()
@@ -184,7 +192,11 @@ document.onclick=e=>{
  else if(a==='resume'){state='race';menu.innerHTML='';touch.hidden=false}
  else{let n=+a[1];if(a[0]==='p')paint=n;if(a[0]==='l')level=n;if(a[0]==='m')mode=n;if(a[0]==='d')difficulty=n;home()}
 }
-onkeydown=e=>{let k=e.key.toLowerCase();if(e.repeat)return;if(k==='escape'||k==='p'){if(state==='pause')$('[data-action=resume]').click();else pause()}if(state!=='race')return;if(k==='c')closeCam=!closeCam;if(k===' ')e.preventDefault();keys.add(k)}
+let drag
+menu.onpointerdown=e=>{if(inspect&&!e.target.closest('button')){drag=e.clientX;menu.setPointerCapture(e.pointerId)}}
+menu.onpointermove=e=>{if(drag!=null){garage.turn((drag-e.clientX)*.009);drag=e.clientX}}
+menu.onlostpointercapture=()=>drag=null
+onkeydown=e=>{let k=e.key.toLowerCase();if(e.repeat)return;if(inspect&&k==='escape'){home();return;}if(k==='escape'||k==='p'){if(state==='pause')$('[data-action=resume]').click();else pause()}if(state!=='race')return;if(k==='c')closeCam=!closeCam;if(k===' ')e.preventDefault();keys.add(k)}
 onkeyup=e=>keys.delete(e.key.toLowerCase())
 onblur=()=>{keys.clear();pause()}
 touch.querySelectorAll('button').forEach(b=>{b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);keys.add(b.dataset.key)};b.onlostpointercapture=()=>keys.delete(b.dataset.key);b.oncontextmenu=e=>e.preventDefault()})
@@ -227,24 +239,19 @@ function tick(dt){
  if(cars[0].finish)results()
 }
 function draw(now){
- let p=cars[0],preview=state==='menu'
+ if(state==='menu'){if(gain)gain.gain.value=0;garage.render(camera,now,colors[paint],inspect);return}
+ let p=cars[0]
  for(let c of cars){
- c.o.visible=(!preview||!c.i)&&(!c.finish||!c.i)&&!(c.i&&p.d-c.d>1.65&&p.d-c.d<9&&abs(c.x-p.x)<2.4)
+ c.o.visible=(!c.finish||!c.i)&&!(c.i&&p.d-c.d>1.65&&p.d-c.d<9&&abs(c.x-p.x)<2.4)
  let v=pos(c.d,c.x),ahead=pos(c.d+1,c.x).sub(v)
  c.o.position.copy(v);c.o.rotation.set(-Math.atan2(ahead.y,Math.hypot(ahead.x,ahead.z)),yaw(c.d)+c.slide*.029,-c.slide*.009,'YXZ')
  c.lights.forEach(m=>m.material.color.set(c.boost?0x00eeff:c.shield?0x53ff90:0xff3010))
  if(state==='race'){let dot=$('#dot'+c.i);dot.setAttribute('cx',v.x);dot.setAttribute('cy',v.z)}
  }
- for(let a of items){a.o.visible=clock>=a.back||preview;a.o.rotation.y=now*2.5;a.o.position.y=pos(a.d,0,1+.15*sin(now*3)).y}
- if(preview){
- let angle=.78+.35*sin(now*.35)
- camera.position.copy(pos(-3+5*cos(angle),-2+5*sin(angle),1.9))
- camera.lookAt(pos(-3,-2,1).addScaledVector(new V(cos(yaw(-3)+angle),0,-sin(yaw(-3)+angle)),-1.4))
- }else{
+ for(let a of items){a.o.visible=clock>=a.back;a.o.rotation.y=now*2.5;a.o.position.y=pos(a.d,0,1+.15*sin(now*3)).y}
  let dist=closeCam?4.6:7.6
  camera.position.copy(pos(p.d-dist,p.x*.88,closeCam?2.1:3.6))
  camera.lookAt(pos(p.d+6,p.x*.78,1.12))
- }
  camera.fov=(innerWidth<innerHeight?76:59)+p.speed*.27;camera.updateProjectionMatrix()
  if(gain){gain.gain.value=!mute&&state==='race'?.038:0;osc.frequency.value=64+p.speed*4.6+sin(now*36)*2}
  if(state==='race'){
