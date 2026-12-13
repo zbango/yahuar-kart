@@ -1,15 +1,21 @@
-# Yahuar Kart · Copa Ibarra
-Carreras arcade 3D para un jugador. Tres pistas ficticias inspiradas en Ibarra, cinco rivales, campeonato por puntos, carrera libre y contrarreloj. Los récords se guardan localmente si el navegador lo permite.
+# Yahuar Kart II · La vuelta al lago
 
-## Jugar
-WASD o flechas para acelerar, frenar y dirigir. La trayectoria sigue el circuito de forma asistida. Mantén espacio y gira, luego suelta para activar el impulso. C cambia la cámara y P pausa. En pantalla táctil usa los botones en horizontal.
+Contrarreloj en primera persona ambientada en un trazado ficticio de 1,23 km inspirado en Yahuarcocha, Ibarra. Juego web de escritorio en Godot 4.8, GDScript y WebGL 2. No requiere servicios externos.
 
-Las fichas doradas dan aceleración inmediata, las moradas prolongan el impulso y las verdes protegen de una penalización por choque. Cada prueba dura tres vueltas. En empate decide el orden de la última carrera.
+## Manejo
 
-## Desarrollo
-Node 22.12+, npm install, npm run dev. Para compilar usa npm run build. Con Python 3 ejecuta python standalone.py para generar dist/Yahuar-Kart.html sin dependencias de red. node sim.mjs ejecuta las nueve combinaciones de pista y nivel con un piloto automático de prueba sin GPU.
+Enter inicia tres vueltas. Usa WASD o las flechas para acelerar, frenar y cambiar de trayectoria. La cámara sigue el circuito automáticamente. Mantén espacio al girar y suéltalo cuando se llene la barra para obtener impulso. Cruza las flechas doradas para activar turbo. C cambia la cámara, P pausa, R reinicia y M silencia. Desde la segunda vuelta, un parcial compara tu tiempo con la vuelta más rápida en 120 puntos. Los récords se guardan localmente cuando el navegador admite almacenamiento persistente.
 
-## Box 07
-El menú abre el garaje 3D. Selecciona un color y pulsa Ver kart 360°. Arrastra horizontalmente o usa los botones para inspeccionar el vehículo. Volver recupera el selector de carrera. El vehículo del jugador comparte la geometría principal del modelo de exposición, con menos piezas pequeñas y un piloto durante la carrera.
+## Generar el juego
 
-La luz direccional proyecta las sombras estáticas del taller. El hormigón y el horizonte se generan en el navegador. La neblina es una aproximación en shader, sin iluminación global precalculada. Las pistas y rivales conservan la ambientación de la Copa Ibarra.
+Requiere Godot 4.8 estable con la plantilla Web de la misma versión, Bash en Linux, Python 3.11+ con NumPy, SciPy y Pillow. El generador con semilla fija crea el relieve, los árboles, el asfalto y la vegetación antes de la importación. Los mapas se regeneran desde el código.
+
+    python3 -m pip install numpy scipy pillow
+    GODOT=godot sh tools/build.sh
+    XDG_DATA_HOME="$(mktemp -d)" godot --headless --script tools/test.gd
+
+La carpeta hermana out contiene el sitio estático (index.html y archivos index.*) y el archivo autónomo Yahuar-Kart-II.html para Chrome de escritorio. El archivo autónomo incluye los recursos comprimidos. No necesita servidor ni conexión. Para probar el sitio estático se puede usar python3 -m http.server 8080 --directory ../out.
+
+## Alcance
+
+Una pista, sin bots ni multijugador. Paisaje artístico sin georreferenciación. No hay controles táctiles. Los tiempos de la simulación sin GPU verifican lógica, no miden rendimiento de navegador.

@@ -1,2 +1,4 @@
-node_modules/
-dist/
+.godot/
+art/
+*.uid
+__pycache__/
