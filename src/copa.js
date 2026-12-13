@@ -229,7 +229,7 @@ function tick(dt){
 function draw(now){
  let p=cars[0],preview=state==='menu'
  for(let c of cars){
- c.o.visible=(!preview||!c.i)&&(!c.finish||!c.i)
+ c.o.visible=(!preview||!c.i)&&(!c.finish||!c.i)&&!(c.i&&p.d-c.d>1.65&&p.d-c.d<9&&abs(c.x-p.x)<2.4)
  let v=pos(c.d,c.x),ahead=pos(c.d+1,c.x).sub(v)
  c.o.position.copy(v);c.o.rotation.set(-Math.atan2(ahead.y,Math.hypot(ahead.x,ahead.z)),yaw(c.d)+c.slide*.029,-c.slide*.009,'YXZ')
  c.lights.forEach(m=>m.material.color.set(c.boost?0x00eeff:c.shield?0x53ff90:0xff3010))
