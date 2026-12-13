@@ -1,31 +1,10 @@
-# Yahuar Kart — prototipo 3D
+# Yahuar Kart · Copa Ibarra
+Carreras arcade 3D para un jugador. Tres pistas ficticias inspiradas en Ibarra, cinco rivales, campeonato por puntos, carrera libre y contrarreloj. Los récords se guardan localmente si el navegador lo permite.
 
-Juego arcade de carreras de karts con Three.js, TypeScript y Vite.
+## Jugar
+WASD o flechas para acelerar, frenar y dirigir. La trayectoria sigue el circuito de forma asistida. Mantén espacio y gira, luego suelta para activar el impulso. C cambia la cámara y P pausa. En pantalla táctil usa los botones en horizontal.
 
-## Ejecutar
+Las fichas doradas dan aceleración inmediata, las moradas prolongan el impulso y las verdes protegen de una penalización por choque. Cada prueba dura tres vueltas. En empate decide el orden de la última carrera.
 
-Requiere Node.js 20.19+ o 22.12+.
-
-```bash
-npm install
-npm run dev
-```
-
-Abre http://localhost:5173.
-
-## Controles
-
-- W / flecha arriba: acelerar
-- S / flecha abajo: frenar o marcha atrás
-- A / flecha izquierda: girar a la izquierda
-- D / flecha derecha: girar a la derecha
-- R: reiniciar
-
-## Compilar
-
-```bash
-npm run build
-npm run preview
-```
-
-No requiere modelos ni texturas externas.
+## Desarrollo
+Node 22.12+, npm install, npm run dev. Para compilar usa npm run build. Con Python 3 ejecuta python standalone.py para generar dist/Yahuar-Kart.html sin dependencias de red. node sim.mjs ejecuta las nueve combinaciones de pista y nivel con un piloto automático de prueba sin GPU.
