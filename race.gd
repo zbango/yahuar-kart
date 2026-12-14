@@ -26,6 +26,7 @@ var steer:=0.
 var lateral:=0.
 var charge:=0.
 var boost:=0.
+var persist_results:=true
 var record:=0.
 var gates:=0
 var lap:=0
@@ -117,7 +118,7 @@ func _ready():
  background.bg_color=Color("253139")
  stepper.add_theme_stylebox_override("background",background)
  var save:=ConfigFile.new()
- if save.load("user://result.cfg")==OK:
+ if persist_results and save.load("user://result.cfg")==OK:
   record=save.get_value("trial","best",0.)
   record_lap=save.get_value("trial","lap",0.)
   reference=save.get_value("trial","trace",PackedFloat32Array())
@@ -217,7 +218,7 @@ func tick(dt:float,gas:bool,brake:bool,dir:float,drift:bool):
    save.set_value("trial","best",record)
    save.set_value("trial","lap",record_lap)
    save.set_value("trial","trace",reference)
-   save.save("user://result.cfg")
+   if persist_results:save.save("user://result.cfg")
   else:
    event_time=2.
    notice.text="VUELTA  %d    /    %s"%[lap,stamp(splits.back())]
