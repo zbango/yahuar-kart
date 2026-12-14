@@ -2,3 +2,6 @@
 art/
 *.uid
 __pycache__/
+
+.review/
+.venv/

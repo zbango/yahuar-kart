@@ -3,6 +3,7 @@ func _initialize():
  call_deferred("test")
 func test():
  var r=load("res://race.tscn").instantiate()
+ r.persist_results=false
  root.add_child(r)
  r.set_process(false)
  r.start()
